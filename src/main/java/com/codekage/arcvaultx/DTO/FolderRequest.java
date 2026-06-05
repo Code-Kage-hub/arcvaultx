@@ -4,6 +4,7 @@ import com.codekage.arcvaultx.entity.Folder;
 import com.codekage.arcvaultx.entity.User;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
 public class FolderRequest {
 
     private Long folderId;
+    @NotBlank(message = "Folder name cannot be empty")
     private String folderName;
     private String path;
 

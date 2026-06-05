@@ -1,9 +1,11 @@
 package com.codekage.arcvaultx.service;
 
 import com.codekage.arcvaultx.DTO.FolderContentDTO;
+import com.codekage.arcvaultx.DTO.FolderRequest;
 import com.codekage.arcvaultx.entity.FileMetaData;
 import com.codekage.arcvaultx.entity.Folder;
 import com.codekage.arcvaultx.entity.User;
+import com.codekage.arcvaultx.exception.FolderNotFoundException;
 import com.codekage.arcvaultx.repository.FileMetadataRepository;
 import com.codekage.arcvaultx.repository.FolderRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +31,7 @@ public class FolderService {
     public void uploadFolder(String name, Long parentFolderId)throws  Exception{
         Folder folder = new Folder();
         if(parentFolderId != null) {
-            Folder parentFolder = folderRepository.findById(parentFolderId).orElseThrow(() -> new RuntimeException("Parent Folder Not Found"));
+            Folder parentFolder = folderRepository.findById(parentFolderId).orElseThrow(() -> new FolderNotFoundException("Parent Folder Not Found"));
             folder.setParentFolder(parentFolder);
         }
         folder.setFolderName(name);
@@ -39,7 +41,7 @@ public class FolderService {
 
     public Map<String, Object> getFolderContents(Long parentFolderId, int size, int page){
 
-        Folder currentFolder = folderRepository.findById(parentFolderId).orElseThrow(() -> new RuntimeException("Folder not found"));
+        Folder currentFolder = folderRepository.findById(parentFolderId).orElseThrow(() -> new FolderNotFoundException("Folder not found"));
 
         Pageable pageable = PageRequest.of(page, size);
 
@@ -76,7 +78,16 @@ public class FolderService {
         response.put("pageSize", size);
 
         return response;
+    }
 
+    public List<FolderRequest> getParentFolders(int size, int page){
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Folder> folderPage = folderRepository.findByParentFolderIsNull(pageable);
+        List<FolderRequest> folderRequests = folderPage.getContent()
+                .stream()
+                .map(FolderRequest::new)
+                .toList();
+        return folderRequests;
     }
 
 }

@@ -33,7 +33,7 @@ public class FileService {
     public void upload(MultipartFile file, Long folderId) throws IOException {
 
         String path = storageService.upload(file, user);
-
+        Folder folder = folderRepository.findById(folderId).orElseThrow(()->new RuntimeException("Folder Id not found"));
         FileMetaData meta = new FileMetaData();
         meta.setOriginalFileName(file.getOriginalFilename());
         meta.setFilePath(path);
@@ -41,7 +41,7 @@ public class FileService {
         meta.setSize(file.getSize());
         meta.setUser(user);
         meta.setUploadAt(LocalDateTime.now());
-        meta.setId(folderId);
+        meta.setFolder(folder);
 
         fileRepository.save(meta);
     }

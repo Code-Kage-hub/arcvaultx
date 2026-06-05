@@ -1,11 +1,14 @@
 package com.codekage.arcvaultx.controller;
 
 import com.codekage.arcvaultx.DTO.FolderRequest;
+import com.codekage.arcvaultx.entity.Folder;
 import com.codekage.arcvaultx.service.FolderService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -15,7 +18,7 @@ public class FolderController {
     private final FolderService folderService;
 
     @PostMapping
-    public ResponseEntity<String> uploadFolders(@RequestBody FolderRequest request)throws  Exception{
+    public ResponseEntity<String> uploadFolders(@Valid @RequestBody FolderRequest request)throws  Exception{
         folderService.uploadFolder(request.getFolderName(),request.getParentFolderId());
         return ResponseEntity.ok("Folder Created");
     }
@@ -26,5 +29,12 @@ public class FolderController {
                                                             @RequestParam(defaultValue = "0") int pageNum)throws Exception{
         Map<String, Object> folderResponse = folderService.getFolderContents(parentFolderId, size, pageNum);
         return ResponseEntity.ok(folderResponse);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<FolderRequest>>  getParentFolders(@RequestParam(defaultValue = "0")int pageNum,
+                                                          @RequestParam(defaultValue = "10") int size) throws Exception{
+        List<FolderRequest> parentFolderList = folderService.getParentFolders(size, pageNum);
+        return ResponseEntity.ok(parentFolderList);
     }
 }
