@@ -1,7 +1,7 @@
 package com.codekage.arcvaultx.controller;
 
-import com.codekage.arcvaultx.DTO.FolderRequest;
-import com.codekage.arcvaultx.entity.Folder;
+import com.codekage.arcvaultx.DTO.FolderResponse;
+import com.codekage.arcvaultx.DTO.PaginatedResponse;
 import com.codekage.arcvaultx.service.FolderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ public class FolderController {
     private final FolderService folderService;
 
     @PostMapping
-    public ResponseEntity<String> uploadFolders(@Valid @RequestBody FolderRequest request)throws  Exception{
+    public ResponseEntity<String> uploadFolders(@Valid @RequestBody FolderResponse request)throws  Exception{
         folderService.uploadFolder(request.getFolderName(),request.getParentFolderId());
         return ResponseEntity.ok("Folder Created");
     }
@@ -32,9 +32,9 @@ public class FolderController {
     }
 
     @GetMapping
-    public ResponseEntity<List<FolderRequest>>  getParentFolders(@RequestParam(defaultValue = "0")int pageNum,
-                                                          @RequestParam(defaultValue = "10") int size) throws Exception{
-        List<FolderRequest> parentFolderList = folderService.getParentFolders(size, pageNum);
+    public ResponseEntity<PaginatedResponse<FolderResponse>>  getParentFolders(@RequestParam(defaultValue = "0")int pageNum,
+                                                                               @RequestParam(defaultValue = "10") int size) throws Exception{
+        PaginatedResponse<FolderResponse> parentFolderList = folderService.getParentFolders(size, pageNum);
         return ResponseEntity.ok(parentFolderList);
     }
 }

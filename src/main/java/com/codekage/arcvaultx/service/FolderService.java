@@ -1,13 +1,15 @@
 package com.codekage.arcvaultx.service;
 
 import com.codekage.arcvaultx.DTO.FolderContentDTO;
-import com.codekage.arcvaultx.DTO.FolderRequest;
+import com.codekage.arcvaultx.DTO.FolderResponse;
+import com.codekage.arcvaultx.DTO.PaginatedResponse;
 import com.codekage.arcvaultx.entity.FileMetaData;
 import com.codekage.arcvaultx.entity.Folder;
 import com.codekage.arcvaultx.entity.User;
 import com.codekage.arcvaultx.exception.FolderNotFoundException;
 import com.codekage.arcvaultx.repository.FileMetadataRepository;
 import com.codekage.arcvaultx.repository.FolderRepository;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@Data
 @RequiredArgsConstructor
 public class FolderService {
 
@@ -80,14 +83,17 @@ public class FolderService {
         return response;
     }
 
-    public List<FolderRequest> getParentFolders(int size, int page){
+    public PaginatedResponse<FolderResponse> getParentFolders(int size, int page){
         Pageable pageable = PageRequest.of(page, size);
         Page<Folder> folderPage = folderRepository.findByParentFolderIsNull(pageable);
-        List<FolderRequest> folderRequests = folderPage.getContent()
+        List<FolderResponse> folderResponses = folderPage.getContent()
                 .stream()
-                .map(FolderRequest::new)
+                .map(FolderResponse::new)
                 .toList();
-        return folderRequests;
+        return new PaginatedResponse<>(
+                folderResponses, folderPage.getNumber(),folderPage.getSize(),
+                folderPage.getTotalPages(),folderPage.getTotalElements()
+        );
     }
 
 }

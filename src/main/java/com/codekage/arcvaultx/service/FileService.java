@@ -5,6 +5,7 @@ import com.codekage.arcvaultx.DTO.FolderContentDTO;
 import com.codekage.arcvaultx.entity.FileMetaData;
 import com.codekage.arcvaultx.entity.Folder;
 import com.codekage.arcvaultx.entity.User;
+import com.codekage.arcvaultx.exception.FolderNotFoundException;
 import com.codekage.arcvaultx.repository.FileMetadataRepository;
 import com.codekage.arcvaultx.repository.FolderRepository;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,7 @@ public class FileService {
     public void upload(MultipartFile file, Long folderId) throws IOException {
 
         String path = storageService.upload(file, user);
-        Folder folder = folderRepository.findById(folderId).orElseThrow(()->new RuntimeException("Folder Id not found"));
+        Folder folder = folderRepository.findById(folderId).orElseThrow(()->new FolderNotFoundException("Folder Id not found"));
         FileMetaData meta = new FileMetaData();
         meta.setOriginalFileName(file.getOriginalFilename());
         meta.setFilePath(path);

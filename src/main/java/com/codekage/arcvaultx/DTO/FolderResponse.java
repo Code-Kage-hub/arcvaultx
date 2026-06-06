@@ -1,9 +1,6 @@
 package com.codekage.arcvaultx.DTO;
 
 import com.codekage.arcvaultx.entity.Folder;
-import com.codekage.arcvaultx.entity.User;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,7 +9,7 @@ import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
-public class FolderRequest {
+public class FolderResponse {
 
     private Long folderId;
     @NotBlank(message = "Folder name cannot be empty")
@@ -28,7 +25,7 @@ public class FolderRequest {
     private LocalDateTime createdDt;
 
     // constructor that maps Folder → FolderRequest
-    public FolderRequest(Folder folder) {
+    public FolderResponse(Folder folder) {
         this.folderId          = folder.getFolderId();
         this.folderName        = folder.getFolderName();
         this.path              = folder.getPath();
